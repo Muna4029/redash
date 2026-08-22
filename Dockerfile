@@ -109,7 +109,9 @@ ARG POETRY_OPTIONS="--no-root --no-interaction --no-ansi"
 # for LDAP authentication, install with `ldap3` group
 # disabled by default due to GPL license conflict
 ARG install_groups="main,all_ds,dev"
-RUN /etc/poetry/bin/poetry install --only $install_groups $POETRY_OPTIONS
+# cassandra-driver 3.21.0 and impyla 0.16.0 still import pkg_resources while
+# building; match the lockfile's pre-removal setuptools in Poetry's build venvs.
+RUN VIRTUALENV_SETUPTOOLS=75.3.2 /etc/poetry/bin/poetry install --only $install_groups $POETRY_OPTIONS
 
 COPY --chown=redash . /app
 COPY --from=frontend-builder --chown=redash /frontend/client/dist /app/client/dist
